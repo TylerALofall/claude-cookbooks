@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Case Workspace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3a8a;
+            --secondary-color: #3b82f6;
+            --accent-color: #dbeafe;
+            --text-color: #1f2937;
+            --bg-color: #f9fafb;
+            --sidebar-bg: #ffffff;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .new-case-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+
+        .new-case-btn:hover {
+            background-color: #1e40af;
+        }
+
+        .case-list {
+            list-style: none;
+        }
+
+        .case-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: var(--bg-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .case-item:hover {
+            background-color: var(--accent-color);
+            border-left-color: var(--secondary-color);
+        }
+
+        .case-item.active {
+            background-color: var(--accent-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .case-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .case-number {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            background-color: white;
+            padding: 15px 30px 0 30px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background-color: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: var(--secondary-color);
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e40af;
+        }
+
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #059669;
+        }
+
+        /* Document Editor */
+        .editor-toolbar {
+            display: flex;
+            gap: 5px;
+            padding: 10px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px 6px 0 0;
+            flex-wrap: wrap;
+        }
+
+        .editor-btn {
+            padding: 8px 12px;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .editor-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        .editor-content {
+            min-height: 400px;
+            padding: 20px;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            outline: none;
+        }
+
+        .template-selector {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: var(--accent-color);
+            border-radius: 6px;
+        }
+
+        /* Research Section */
+        .research-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .research-card {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .research-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .note-item,
+        .evidence-item,
+        .citation-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            background-color: var(--bg-color);
+            border-radius: 6px;
+            border-left: 3px solid var(--secondary-color);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-title {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .item-action-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .item-content {
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .item-date {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 8px;
+        }
+
+        /* Case Details */
+        .case-details {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+        }
+
+        .detail-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .detail-item {
+            padding: 15px;
+            background-color: var(--bg-color);
+            border-radius: 6px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-closed {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            color: var(--primary-color);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+        }
+
+        .close-btn:hover {
+            color: var(--text-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 30px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -24px;
+            top: 5px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--secondary-color);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -18.5px;
+            top: 17px;
+            width: 1px;
+            height: calc(100% - 12px);
+            background-color: var(--border-color);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-date {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content {
+            background-color: var(--bg-color);
+            padding: 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">⚖️ Legal Workspace</div>
+            <button class="new-case-btn" onclick="showNewCaseModal()">+ New Case</button>
+            <ul class="case-list" id="caseList">
+                <li class="empty-state">
+                    <div class="empty-state-icon">📁</div>
+                    <p>No cases yet.<br>Click "New Case" to get started.</p>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="currentCaseTitle">Select a Case</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="overview" onclick="switchTab('overview')">Overview</button>
+                <button class="tab" data-tab="documents" onclick="switchTab('documents')">Documents</button>
+                <button class="tab" data-tab="research" onclick="switchTab('research')">Research</button>
+                <button class="tab" data-tab="timeline" onclick="switchTab('timeline')">Timeline</button>
+            </div>
+
+            <div class="content">
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="case-details" id="caseOverview">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">⚖️</div>
+                            <h3>Welcome to Legal Case Workspace</h3>
+                            <p>Create a new case or select an existing one to get started.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documents Tab -->
+                <div id="documents" class="tab-content">
+                    <div class="template-selector">
+                        <label><strong>Document Template:</strong></label>
+                        <select id="templateSelect" onchange="loadTemplate()">
+                            <option value="">Select a template...</option>
+                            <option value="motion">Motion</option>
+                            <option value="complaint">Complaint</option>
+                            <option value="brief">Brief</option>
+                            <option value="memo">Legal Memo</option>
+                            <option value="discovery">Discovery Request</option>
+                            <option value="response">Response</option>
+                        </select>
+                    </div>
+
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="formatDoc('bold')" title="Bold"><b>B</b></button>
+                        <button class="editor-btn" onclick="formatDoc('italic')" title="Italic"><i>I</i></button>
+                        <button class="editor-btn" onclick="formatDoc('underline')" title="Underline"><u>U</u></button>
+                        <button class="editor-btn" onclick="formatDoc('insertUnorderedList')" title="Bullet List">• List</button>
+                        <button class="editor-btn" onclick="formatDoc('insertOrderedList')" title="Numbered List">1. List</button>
+                        <button class="editor-btn" onclick="formatDoc('justifyLeft')" title="Align Left">⬅</button>
+                        <button class="editor-btn" onclick="formatDoc('justifyCenter')" title="Center">↔</button>
+                        <button class="editor-btn" onclick="formatDoc('justifyRight')" title="Align Right">➡</button>
+                        <button class="editor-btn" onclick="formatDoc('justifyFull')" title="Justify">≡</button>
+                        <button class="editor-btn" onclick="insertCitation()" title="Insert Citation">📚 Cite</button>
+                        <button class="editor-btn" onclick="saveDocument()" title="Save Document">💾 Save</button>
+                        <button class="editor-btn" onclick="exportDocument()" title="Export">📄 Export</button>
+                    </div>
+
+                    <div class="editor-content" id="editor" contenteditable="true">
+                        <p>Start drafting your legal document here...</p>
+                    </div>
+                </div>
+
+                <!-- Research Tab -->
+                <div id="research" class="tab-content">
+                    <div class="research-grid">
+                        <div class="research-card">
+                            <h3>Research Notes</h3>
+                            <button class="btn btn-primary" style="margin-bottom: 15px;" onclick="addResearchNote()">+ Add Note</button>
+                            <div id="researchNotes"></div>
+                        </div>
+
+                        <div class="research-card">
+                            <h3>Evidence Tracker</h3>
+                            <button class="btn btn-primary" style="margin-bottom: 15px;" onclick="addEvidence()">+ Add Evidence</button>
+                            <div id="evidenceList"></div>
+                        </div>
+
+                        <div class="research-card">
+                            <h3>Legal Citations</h3>
+                            <button class="btn btn-primary" style="margin-bottom: 15px;" onclick="addCitation()">+ Add Citation</button>
+                            <div id="citationList"></div>
+                        </div>
+
+                        <div class="research-card">
+                            <h3>Issues & Arguments</h3>
+                            <button class="btn btn-primary" style="margin-bottom: 15px;" onclick="addIssue()">+ Add Issue</button>
+                            <div id="issueList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Tab -->
+                <div id="timeline" class="tab-content">
+                    <div class="case-details">
+                        <h3>Case Timeline</h3>
+                        <button class="btn btn-primary" style="margin-bottom: 20px;" onclick="addTimelineEvent()">+ Add Event</button>
+                        <div class="timeline" id="timelineContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Case Modal -->
+    <div id="newCaseModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Case</h2>
+                <button class="close-btn" onclick="closeModal('newCaseModal')">&times;</button>
+            </div>
+            <form onsubmit="createCase(event)">
+                <div class="form-group">
+                    <label>Case Name *</label>
+                    <input type="text" id="caseName" required placeholder="e.g., Smith v. Jones">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Case Number</label>
+                        <input type="text" id="caseNumber" placeholder="e.g., 2024-CV-12345">
+                    </div>
+                    <div class="form-group">
+                        <label>Client Name</label>
+                        <input type="text" id="clientName" placeholder="Client name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Court</label>
+                        <input type="text" id="court" placeholder="e.g., Superior Court">
+                    </div>
+                    <div class="form-group">
+                        <label>Judge</label>
+                        <input type="text" id="judge" placeholder="Judge name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Case Type</label>
+                        <select id="caseType">
+                            <option value="Civil">Civil</option>
+                            <option value="Criminal">Criminal</option>
+                            <option value="Family">Family Law</option>
+                            <option value="Corporate">Corporate</option>
+                            <option value="Real Estate">Real Estate</option>
+                            <option value="Employment">Employment</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="caseStatus">
+                            <option value="Active">Active</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Filing Date</label>
+                    <input type="date" id="filingDate">
+                </div>
+                <div class="form-group">
+                    <label>Case Description</label>
+                    <textarea id="caseDescription" placeholder="Brief description of the case..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newCaseModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Case</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generic Input Modal -->
+    <div id="inputModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="inputModalTitle">Add Item</h2>
+                <button class="close-btn" onclick="closeModal('inputModal')">&times;</button>
+            </div>
+            <form onsubmit="handleInputSubmit(event)">
+                <div id="inputModalFields"></div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('inputModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let cases = JSON.parse(localStorage.getItem('legalCases')) || [];
+        let currentCase = null;
+        let currentInputCallback = null;
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCaseList();
+            if (cases.length > 0) {
+                loadCase(cases[0].id);
+            }
+        });
+
+        // Case Management
+        function createCase(event) {
+            event.preventDefault();
+
+            const newCase = {
+                id: Date.now(),
+                name: document.getElementById('caseName').value,
+                number: document.getElementById('caseNumber').value,
+                client: document.getElementById('clientName').value,
+                court: document.getElementById('court').value,
+                judge: document.getElementById('judge').value,
+                type: document.getElementById('caseType').value,
+                status: document.getElementById('caseStatus').value,
+                filingDate: document.getElementById('filingDate').value,
+                description: document.getElementById('caseDescription').value,
+                documents: [],
+                research: {
+                    notes: [],
+                    evidence: [],
+                    citations: [],
+                    issues: []
+                },
+                timeline: [],
+                createdAt: new Date().toISOString()
+            };
+
+            cases.push(newCase);
+            saveCases();
+            renderCaseList();
+            loadCase(newCase.id);
+            closeModal('newCaseModal');
+            event.target.reset();
+        }
+
+        function loadCase(caseId) {
+            currentCase = cases.find(c => c.id === caseId);
+            if (!currentCase) return;
+
+            document.getElementById('currentCaseTitle').textContent = currentCase.name;
+
+            // Update active case in sidebar
+            document.querySelectorAll('.case-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.caseId == caseId);
+            });
+
+            renderOverview();
+            renderResearch();
+            renderTimeline();
+
+            // Load document if exists
+            if (currentCase.currentDocument) {
+                document.getElementById('editor').innerHTML = currentCase.currentDocument;
+            } else {
+                document.getElementById('editor').innerHTML = '<p>Start drafting your legal document here...</p>';
+            }
+        }
+
+        function renderCaseList() {
+            const caseList = document.getElementById('caseList');
+
+            if (cases.length === 0) {
+                caseList.innerHTML = `
+                    <li class="empty-state">
+                        <div class="empty-state-icon">📁</div>
+                        <p>No cases yet.<br>Click "New Case" to get started.</p>
+                    </li>
+                `;
+                return;
+            }
+
+            caseList.innerHTML = cases.map(c => `
+                <li class="case-item" data-case-id="${c.id}" onclick="loadCase(${c.id})">
+                    <div class="case-name">${c.name}</div>
+                    <div class="case-number">${c.number || 'No case number'}</div>
+                </li>
+            `).join('');
+        }
+
+        function renderOverview() {
+            if (!currentCase) return;
+
+            const statusClass = currentCase.status.toLowerCase().replace(' ', '-');
+
+            document.getElementById('caseOverview').innerHTML = `
+                <div class="detail-section">
+                    <h3>Case Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Case Number</div>
+                            <div class="detail-value">${currentCase.number || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Client</div>
+                            <div class="detail-value">${currentCase.client || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Court</div>
+                            <div class="detail-value">${currentCase.court || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Judge</div>
+                            <div class="detail-value">${currentCase.judge || 'N/A'}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Case Type</div>
+                            <div class="detail-value">${currentCase.type}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Status</div>
+                            <div class="detail-value">
+                                <span class="status-badge status-${statusClass}">${currentCase.status}</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Filing Date</div>
+                            <div class="detail-value">${currentCase.filingDate ? new Date(currentCase.filingDate).toLocaleDateString() : 'N/A'}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>Case Description</h3>
+                    <div class="detail-item">
+                        <div class="detail-value">${currentCase.description || 'No description provided.'}</div>
+                    </div>
+                </div>
+                <div class="detail-section">
+                    <h3>Quick Stats</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Research Notes</div>
+                            <div class="detail-value">${currentCase.research.notes.length}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Evidence Items</div>
+                            <div class="detail-value">${currentCase.research.evidence.length}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Citations</div>
+                            <div class="detail-value">${currentCase.research.citations.length}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Timeline Events</div>
+                            <div class="detail-value">${currentCase.timeline.length}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Tab Management
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.tab === tabName);
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.toggle('active', content.id === tabName);
+            });
+        }
+
+        // Document Editor
+        function formatDoc(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('editor').focus();
+        }
+
+        function loadTemplate() {
+            const template = document.getElementById('templateSelect').value;
+            const editor = document.getElementById('editor');
+
+            const templates = {
+                motion: `<h2>MOTION TO [INSERT PURPOSE]</h2>
+                    <p>Comes now [PARTY NAME], by and through undersigned counsel, and respectfully moves this Court to [STATE RELIEF REQUESTED].</p>
+                    <h3>INTRODUCTION</h3>
+                    <p>[Brief introduction]</p>
+                    <h3>STATEMENT OF FACTS</h3>
+                    <p>[Relevant facts]</p>
+                    <h3>LEGAL ARGUMENT</h3>
+                    <p>[Legal arguments with citations]</p>
+                    <h3>CONCLUSION</h3>
+                    <p>For the foregoing reasons, [PARTY] respectfully requests that this Court [GRANT/DENY] the relief requested.</p>
+                    <p>Respectfully submitted,</p>
+                    <p>_______________________<br>Attorney Name<br>Bar Number<br>Date</p>`,
+
+                complaint: `<h2>COMPLAINT</h2>
+                    <p>Plaintiff [NAME] files this Complaint against Defendant [NAME] and alleges as follows:</p>
+                    <h3>PARTIES</h3>
+                    <p>1. Plaintiff is [description].</p>
+                    <p>2. Defendant is [description].</p>
+                    <h3>JURISDICTION AND VENUE</h3>
+                    <p>3. This Court has jurisdiction because [basis].</p>
+                    <h3>FACTUAL ALLEGATIONS</h3>
+                    <p>4. [Statement of facts]</p>
+                    <h3>CAUSE OF ACTION</h3>
+                    <p>COUNT I - [CLAIM]</p>
+                    <p>[Elements of claim]</p>
+                    <h3>PRAYER FOR RELIEF</h3>
+                    <p>WHEREFORE, Plaintiff requests:</p>
+                    <p>A. [Relief requested]</p>
+                    <p>B. Costs and attorney fees</p>
+                    <p>C. Such other relief as the Court deems just and proper.</p>`,
+
+                brief: `<h2>BRIEF IN SUPPORT OF [MOTION/POSITION]</h2>
+                    <h3>TABLE OF CONTENTS</h3>
+                    <p>I. Introduction<br>II. Statement of Facts<br>III. Legal Argument<br>IV. Conclusion</p>
+                    <h3>TABLE OF AUTHORITIES</h3>
+                    <p>[List cases and statutes]</p>
+                    <h3>I. INTRODUCTION</h3>
+                    <p>[Overview of argument]</p>
+                    <h3>II. STATEMENT OF FACTS</h3>
+                    <p>[Relevant facts]</p>
+                    <h3>III. LEGAL ARGUMENT</h3>
+                    <p>A. [First argument heading]</p>
+                    <p>[Analysis with citations]</p>
+                    <h3>IV. CONCLUSION</h3>
+                    <p>[Summary and request for relief]</p>`,
+
+                memo: `<h2>LEGAL MEMORANDUM</h2>
+                    <p><strong>TO:</strong> [Recipient]<br>
+                    <strong>FROM:</strong> [Your name]<br>
+                    <strong>DATE:</strong> ${new Date().toLocaleDateString()}<br>
+                    <strong>RE:</strong> [Subject matter]</p>
+                    <h3>QUESTION PRESENTED</h3>
+                    <p>[Legal question]</p>
+                    <h3>SHORT ANSWER</h3>
+                    <p>[Brief answer]</p>
+                    <h3>FACTS</h3>
+                    <p>[Relevant facts]</p>
+                    <h3>DISCUSSION</h3>
+                    <p>[Legal analysis]</p>
+                    <h3>CONCLUSION</h3>
+                    <p>[Conclusion and recommendation]</p>`,
+
+                discovery: `<h2>DISCOVERY REQUESTS</h2>
+                    <p><strong>INTERROGATORIES</strong></p>
+                    <p>INTERROGATORY NO. 1: [Question]</p>
+                    <p>INTERROGATORY NO. 2: [Question]</p>
+                    <p><strong>REQUESTS FOR PRODUCTION</strong></p>
+                    <p>REQUEST NO. 1: Produce all documents relating to [subject matter].</p>
+                    <p>REQUEST NO. 2: Produce all documents relating to [subject matter].</p>
+                    <p><strong>REQUESTS FOR ADMISSION</strong></p>
+                    <p>REQUEST NO. 1: Admit that [statement].</p>
+                    <p>REQUEST NO. 2: Admit that [statement].</p>`,
+
+                response: `<h2>RESPONSE TO [MOTION/DISCOVERY]</h2>
+                    <h3>INTRODUCTION</h3>
+                    <p>[PARTY] submits this Response to [OPPOSING PARTY]'s [document type].</p>
+                    <h3>STATEMENT OF FACTS</h3>
+                    <p>[Relevant facts from respondent's perspective]</p>
+                    <h3>LEGAL ARGUMENT</h3>
+                    <p>I. [First argument heading]</p>
+                    <p>[Counter-argument with citations]</p>
+                    <h3>CONCLUSION</h3>
+                    <p>For the foregoing reasons, [PARTY] respectfully requests that this Court deny [OPPOSING PARTY]'s [motion/request].</p>`
+            };
+
+            if (template && templates[template]) {
+                editor.innerHTML = templates[template];
+            }
+        }
+
+        function insertCitation() {
+            const citation = prompt('Enter citation (e.g., Smith v. Jones, 123 F.3d 456 (9th Cir. 2020)):');
+            if (citation) {
+                document.execCommand('insertHTML', false, `<em>${citation}</em>`);
+            }
+        }
+
+        function saveDocument() {
+            if (!currentCase) {
+                alert('Please select a case first.');
+                return;
+            }
+            currentCase.currentDocument = document.getElementById('editor').innerHTML;
+            saveCases();
+            alert('Document saved successfully!');
+        }
+
+        function exportDocument() {
+            const content = document.getElementById('editor').innerText;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentCase ? currentCase.name : 'document'}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Research Functions
+        function addResearchNote() {
+            showInputModal('Add Research Note', [
+                { name: 'title', label: 'Note Title', type: 'text', required: true },
+                { name: 'content', label: 'Note Content', type: 'textarea', required: true },
+                { name: 'tags', label: 'Tags (comma-separated)', type: 'text' }
+            ], (data) => {
+                currentCase.research.notes.push({
+                    id: Date.now(),
+                    ...data,
+                    date: new Date().toISOString()
+                });
+                saveCases();
+                renderResearch();
+            });
+        }
+
+        function addEvidence() {
+            showInputModal('Add Evidence', [
+                { name: 'title', label: 'Evidence Description', type: 'text', required: true },
+                { name: 'type', label: 'Evidence Type', type: 'select', options: ['Document', 'Testimony', 'Physical', 'Digital', 'Other'], required: true },
+                { name: 'source', label: 'Source', type: 'text' },
+                { name: 'location', label: 'Location/Reference', type: 'text' },
+                { name: 'notes', label: 'Notes', type: 'textarea' }
+            ], (data) => {
+                currentCase.research.evidence.push({
+                    id: Date.now(),
+                    ...data,
+                    date: new Date().toISOString()
+                });
+                saveCases();
+                renderResearch();
+            });
+        }
+
+        function addCitation() {
+            showInputModal('Add Legal Citation', [
+                { name: 'case', label: 'Case Name or Statute', type: 'text', required: true },
+                { name: 'citation', label: 'Citation', type: 'text', required: true },
+                { name: 'relevance', label: 'Relevance', type: 'textarea' },
+                { name: 'notes', label: 'Notes', type: 'textarea' }
+            ], (data) => {
+                currentCase.research.citations.push({
+                    id: Date.now(),
+                    ...data,
+                    date: new Date().toISOString()
+                });
+                saveCases();
+                renderResearch();
+            });
+        }
+
+        function addIssue() {
+            showInputModal('Add Legal Issue', [
+                { name: 'title', label: 'Issue Title', type: 'text', required: true },
+                { name: 'description', label: 'Issue Description', type: 'textarea', required: true },
+                { name: 'argument', label: 'Your Argument', type: 'textarea' },
+                { name: 'counterargument', label: 'Counter Argument', type: 'textarea' }
+            ], (data) => {
+                currentCase.research.issues.push({
+                    id: Date.now(),
+                    ...data,
+                    date: new Date().toISOString()
+                });
+                saveCases();
+                renderResearch();
+            });
+        }
+
+        function renderResearch() {
+            if (!currentCase) return;
+
+            // Research Notes
+            const notesHtml = currentCase.research.notes.length > 0
+                ? currentCase.research.notes.map(note => `
+                    <div class="note-item">
+                        <div class="item-header">
+                            <div class="item-title">${note.title}</div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteItem('notes', ${note.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="item-content">${note.content}</div>
+                        ${note.tags ? `<div class="item-content" style="margin-top: 8px;"><small>Tags: ${note.tags}</small></div>` : ''}
+                        <div class="item-date">${new Date(note.date).toLocaleString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #9ca3af; font-size: 14px;">No research notes yet.</p>';
+
+            document.getElementById('researchNotes').innerHTML = notesHtml;
+
+            // Evidence
+            const evidenceHtml = currentCase.research.evidence.length > 0
+                ? currentCase.research.evidence.map(ev => `
+                    <div class="evidence-item">
+                        <div class="item-header">
+                            <div class="item-title">${ev.title}</div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteItem('evidence', ${ev.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="item-content"><strong>Type:</strong> ${ev.type}</div>
+                        ${ev.source ? `<div class="item-content"><strong>Source:</strong> ${ev.source}</div>` : ''}
+                        ${ev.location ? `<div class="item-content"><strong>Location:</strong> ${ev.location}</div>` : ''}
+                        ${ev.notes ? `<div class="item-content" style="margin-top: 8px;">${ev.notes}</div>` : ''}
+                        <div class="item-date">${new Date(ev.date).toLocaleString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #9ca3af; font-size: 14px;">No evidence items yet.</p>';
+
+            document.getElementById('evidenceList').innerHTML = evidenceHtml;
+
+            // Citations
+            const citationsHtml = currentCase.research.citations.length > 0
+                ? currentCase.research.citations.map(cite => `
+                    <div class="citation-item">
+                        <div class="item-header">
+                            <div class="item-title">${cite.case}</div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteItem('citations', ${cite.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="item-content"><em>${cite.citation}</em></div>
+                        ${cite.relevance ? `<div class="item-content" style="margin-top: 8px;"><strong>Relevance:</strong> ${cite.relevance}</div>` : ''}
+                        ${cite.notes ? `<div class="item-content" style="margin-top: 8px;">${cite.notes}</div>` : ''}
+                        <div class="item-date">${new Date(cite.date).toLocaleString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #9ca3af; font-size: 14px;">No citations yet.</p>';
+
+            document.getElementById('citationList').innerHTML = citationsHtml;
+
+            // Issues
+            const issuesHtml = currentCase.research.issues.length > 0
+                ? currentCase.research.issues.map(issue => `
+                    <div class="note-item">
+                        <div class="item-header">
+                            <div class="item-title">${issue.title}</div>
+                            <div class="item-actions">
+                                <button class="item-action-btn" onclick="deleteItem('issues', ${issue.id})">Delete</button>
+                            </div>
+                        </div>
+                        <div class="item-content">${issue.description}</div>
+                        ${issue.argument ? `<div class="item-content" style="margin-top: 8px;"><strong>Argument:</strong> ${issue.argument}</div>` : ''}
+                        ${issue.counterargument ? `<div class="item-content" style="margin-top: 8px;"><strong>Counter:</strong> ${issue.counterargument}</div>` : ''}
+                        <div class="item-date">${new Date(issue.date).toLocaleString()}</div>
+                    </div>
+                `).join('')
+                : '<p style="color: #9ca3af; font-size: 14px;">No issues identified yet.</p>';
+
+            document.getElementById('issueList').innerHTML = issuesHtml;
+        }
+
+        function deleteItem(category, id) {
+            if (!confirm('Are you sure you want to delete this item?')) return;
+            currentCase.research[category] = currentCase.research[category].filter(item => item.id !== id);
+            saveCases();
+            renderResearch();
+            renderOverview();
+        }
+
+        // Timeline Functions
+        function addTimelineEvent() {
+            showInputModal('Add Timeline Event', [
+                { name: 'title', label: 'Event Title', type: 'text', required: true },
+                { name: 'date', label: 'Event Date', type: 'date', required: true },
+                { name: 'description', label: 'Description', type: 'textarea' }
+            ], (data) => {
+                currentCase.timeline.push({
+                    id: Date.now(),
+                    ...data
+                });
+                currentCase.timeline.sort((a, b) => new Date(a.date) - new Date(b.date));
+                saveCases();
+                renderTimeline();
+            });
+        }
+
+        function renderTimeline() {
+            if (!currentCase) return;
+
+            const timelineHtml = currentCase.timeline.length > 0
+                ? currentCase.timeline.map(event => `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${new Date(event.date).toLocaleDateString()}</div>
+                        <div class="timeline-content">
+                            <strong>${event.title}</strong>
+                            ${event.description ? `<p style="margin-top: 8px; font-size: 14px;">${event.description}</p>` : ''}
+                            <button class="item-action-btn" style="margin-top: 8px;" onclick="deleteTimelineEvent(${event.id})">Delete</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<p style="color: #9ca3af;">No timeline events yet. Add events to track important dates.</p>';
+
+            document.getElementById('timelineContent').innerHTML = timelineHtml;
+        }
+
+        function deleteTimelineEvent(id) {
+            if (!confirm('Are you sure you want to delete this event?')) return;
+            currentCase.timeline = currentCase.timeline.filter(event => event.id !== id);
+            saveCases();
+            renderTimeline();
+            renderOverview();
+        }
+
+        // Modal Functions
+        function showNewCaseModal() {
+            document.getElementById('newCaseModal').classList.add('show');
+        }
+
+        function showInputModal(title, fields, callback) {
+            if (!currentCase) {
+                alert('Please select a case first.');
+                return;
+            }
+
+            currentInputCallback = callback;
+            document.getElementById('inputModalTitle').textContent = title;
+
+            const fieldsHtml = fields.map(field => {
+                if (field.type === 'textarea') {
+                    return `
+                        <div class="form-group">
+                            <label>${field.label}${field.required ? ' *' : ''}</label>
+                            <textarea name="${field.name}" ${field.required ? 'required' : ''}></textarea>
+                        </div>
+                    `;
+                } else if (field.type === 'select') {
+                    return `
+                        <div class="form-group">
+                            <label>${field.label}${field.required ? ' *' : ''}</label>
+                            <select name="${field.name}" ${field.required ? 'required' : ''}>
+                                <option value="">Select...</option>
+                                ${field.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                            </select>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="form-group">
+                            <label>${field.label}${field.required ? ' *' : ''}</label>
+                            <input type="${field.type}" name="${field.name}" ${field.required ? 'required' : ''}>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            document.getElementById('inputModalFields').innerHTML = fieldsHtml;
+            document.getElementById('inputModal').classList.add('show');
+        }
+
+        function handleInputSubmit(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+
+            if (currentInputCallback) {
+                currentInputCallback(data);
+                currentInputCallback = null;
+            }
+
+            closeModal('inputModal');
+            event.target.reset();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Storage
+        function saveCases() {
+            localStorage.setItem('legalCases', JSON.stringify(cases));
+        }
+
+        // Close modal on outside click
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>
